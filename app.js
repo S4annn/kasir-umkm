@@ -35,7 +35,7 @@ const DB = {
   }
 };
 
-const S = { products: [], trx: [], shop: { name: 'Kedai Kopi Senja', addr: 'Jl. Kaliurang Km 5, Yogyakarta', note: 'Terima kasih, sampai jumpa lagi!', low: 5 }, cart: new Map(), cat: 'Semua', method: 'tunai', range: 1 };
+const S = { products: [], trx: [], shop: { name: '', addr: '', note: 'Terima kasih, sampai jumpa lagi!', low: 5 }, cart: new Map(), cat: 'Semua', method: 'tunai', range: 1 };
 
 /* ---------- demo data ---------- */
 const DEMO = [
@@ -109,7 +109,7 @@ function renderGrid() {
     return `<button type="button" class="item" data-id="${p.id}" ${out ? 'disabled' : ''} aria-label="${esc(p.name)}, ${rp(p.price)}${out ? ', stok habis' : ''}">
       ${inCart ? `<span class="badge">${inCart}</span>` : ''}<span class="ic" aria-hidden="true">${esc(p.icon || '📦')}</span><b>${esc(p.name)}</b>
       <span class="st ${out || low ? 'low' : ''}">${out ? 'Stok habis' : `Stok ${p.stock}`}</span><span class="pr">${rp(p.price)}</span></button>`;
-  }).join('') : `<div class="empty"><b>Produk tidak ditemukan</b>${S.products.length ? 'Coba kata kunci lain.' : 'Tambahkan produk di menu Produk.'}</div>`;
+  }).join('') : S.products.length ? `<div class="empty"><b>Produk tidak ditemukan</b>Coba kata kunci lain.</div>` : `<div class="empty"><b>Belum ada produk</b>Tambahkan produk pertamamu, lalu mulai mencatat penjualan.<br><button class="btn" type="button" onclick="show('produk');openProd()">+ Tambah produk</button></div>`;
 }
 $('#q').addEventListener('input', renderGrid);
 $('#grid').addEventListener('click', e => { const b = e.target.closest('.item'); if (b && !b.disabled) addToCart(b.dataset.id); });
@@ -318,7 +318,7 @@ $('#range').addEventListener('click', e => { const b = e.target.closest('button'
 
 /* ---------- settings ---------- */
 function renderSettings() { $('#sName').value = S.shop.name; $('#sAddr').value = S.shop.addr; $('#sNote').value = S.shop.note; $('#sLow').value = S.shop.low; }
-function applyShop() { $('#shopName').textContent = S.shop.name; }
+function applyShop() { $('#shopName').textContent = S.shop.name || 'Kasir UMKM'; }
 $('#shopForm').addEventListener('submit', async e => {
   e.preventDefault(); S.shop = { name: $('#sName').value.trim(), addr: $('#sAddr').value.trim(), note: $('#sNote').value.trim(), low: Math.max(0, +$('#sLow').value || 0) };
   await DB.put('meta', { k: 'shop', v: S.shop }); applyShop(); toast('Setelan disimpan');
@@ -337,7 +337,7 @@ $('#importFile').addEventListener('change', async e => {
     S.products = d.products; S.trx = d.trx; S.cart.clear(); applyShop(); renderSettings(); toast('Data berhasil dipulihkan');
   } catch (_) { toast('File cadangan tidak valid'); }
 });
-$('#demoBtn').addEventListener('click', async () => { if (!confirm('Ganti semua data dengan data contoh?')) return; await seedDemo(); toast('Data contoh dimuat'); });
+$('#demoBtn').addEventListener('click', async () => { if (!confirm('Ganti semua produk dan transaksi dengan data contoh?')) return; await seedDemo(); toast('Data contoh dimuat'); });
 $('#wipeBtn').addEventListener('click', async () => {
   if (!confirm('Hapus semua produk dan transaksi? Tindakan ini tidak bisa dibatalkan.')) return;
   await DB.clear('products'); await DB.clear('trx'); S.products = []; S.trx = []; S.cart.clear(); toast('Semua data dihapus');
@@ -359,14 +359,32 @@ addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
+let firstRun = false;
 (async function boot() {
   try {
     await DB.open();
     const [ps, ts, meta] = await Promise.all([DB.all('products'), DB.all('trx'), DB.all('meta')]);
     const shop = meta.find(m => m.k === 'shop'), seeded = meta.find(m => m.k === 'seeded');
     if (shop) S.shop = shop.v;
-    if (!seeded) { await seedDemo(); await DB.put('meta', { k: 'seeded', v: true }); } else { S.products = ps; S.trx = ts; }
+    S.products = ps; S.trx = ts;
+    if (!seeded) firstRun = true;
   } catch (err) { console.error(err); toast('Penyimpanan tidak tersedia, data tidak akan tersimpan'); S.products = demoProducts(); S.trx = demoTrx(S.products); }
   applyShop(); net();
   const v = location.hash.slice(1); show(['kasir', 'produk', 'riwayat', 'laporan', 'setelan'].includes(v) ? v : 'kasir');
+  if (firstRun) $('#welcome').showModal();
 })();
+
+/* ---------- onboarding ---------- */
+async function finishWelcome(demo) {
+  const name = $('#wName').value.trim();
+  if (!demo && !name) { $('#wName').focus(); return; }
+  S.shop = { ...S.shop, name: name || 'Kedai Kopi Senja (contoh)', addr: $('#wAddr').value.trim() || (demo ? 'Jl. Kaliurang Km 5, Yogyakarta' : '') };
+  await DB.put('meta', { k: 'shop', v: S.shop }); await DB.put('meta', { k: 'seeded', v: true });
+  if (demo) await seedDemo();
+  $('#welcome').close(); applyShop(); show(demo ? 'kasir' : 'produk');
+  if (!demo) { toast('Toko siap. Tambahkan produk pertamamu.'); setTimeout(() => openProd(), 400); }
+  else toast('Data contoh dimuat. Hapus kapan saja di Setelan.');
+}
+$('#welcomeForm').addEventListener('submit', e => { e.preventDefault(); finishWelcome(false); });
+$('#wDemo').addEventListener('click', () => finishWelcome(true));
+$('#welcome').addEventListener('cancel', e => e.preventDefault());

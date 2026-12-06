@@ -96,7 +96,7 @@
         <h3>Data</h3>
         <p class="muted">Cadangkan data secara rutin. File cadangan bisa dipulihkan di perangkat lain.</p>
         <div class="btns"><button class="btn o" id="exportBtn" type="button">Unduh cadangan (.json)</button><label class="btn o file">Pulihkan dari cadangan<input type="file" id="importFile" accept="application/json"></label></div>
-        <div class="btns"><button class="btn o" id="demoBtn" type="button">Isi ulang data contoh</button><button class="btn danger" id="wipeBtn" type="button">Hapus semua data</button></div>
+        <div class="btns"><button class="btn o" id="demoBtn" type="button">Muat data contoh</button><button class="btn danger" id="wipeBtn" type="button">Hapus semua data</button></div>
       </div>
       <div class="panel form" id="installPanel" hidden>
         <h3>Pasang aplikasi</h3>
@@ -144,6 +144,15 @@
   <div class="btns spread"><button class="btn danger" type="button" id="voidBtn">Batalkan transaksi</button><button class="btn o" type="button" id="reprintBtn">Cetak ulang</button></div>
 </div></dialog>
 
+<dialog id="welcome" aria-labelledby="wT"><form method="dialog" class="dlg form" id="welcomeForm">
+  <div class="wl-logo" aria-hidden="true">L</div>
+  <h2 id="wT">Selamat datang di Laku</h2>
+  <p class="muted">Kasir gratis yang tetap jalan tanpa internet. Semua data tersimpan di perangkat ini.</p>
+  <label>Nama toko<input id="wName" required maxlength="40" placeholder="Contoh: Warung Bu Sri"></label>
+  <label>Alamat (opsional, tampil di struk)<input id="wAddr" maxlength="80" placeholder="Jl. ..., Kota"></label>
+  <button class="pay" type="submit" value="ok">Mulai pakai Laku</button>
+  <button class="link wl-demo" type="button" id="wDemo">Lihat dulu dengan data contoh</button>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <div id="printArea" aria-hidden="true"></div>
 <script src="app.js"></script>

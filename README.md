@@ -50,7 +50,7 @@ python3 -m http.server 8000
 # buka http://localhost:8000
 ```
 
-Saat pertama dibuka, aplikasi terisi data contoh (16 produk dan transaksi 30 hari terakhir) supaya laporannya bisa langsung dicoba. Data contoh bisa dihapus di menu **Setelan**.
+Saat pertama dibuka, pengguna mengisi nama toko lalu langsung menambahkan produk sendiri. Ada juga pilihan "Lihat dulu dengan data contoh" (16 produk dan transaksi 30 hari) untuk mencoba laporan; data contoh bisa dihapus di menu **Setelan**.
 
 ## Pintasan keyboard
 

@@ -242,3 +242,7 @@ dialog::backdrop{background:rgba(10,14,12,.5);backdrop-filter:blur(3px)}
   @page{margin:4mm}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.wl-logo{width:52px;height:52px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px}
+.wl-demo{justify-self:center;color:var(--acc);font-weight:600}
+.empty .btn{margin-top:14px}
