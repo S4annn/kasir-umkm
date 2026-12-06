@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Laku · Kasir UMKM</title>
+<meta name="description" content="Laku adalah aplikasi kasir gratis untuk UMKM yang bisa dipasang di HP dan tetap jalan tanpa internet. Catat penjualan, kelola stok, dan lihat laporan harian.">
+<meta name="theme-color" content="#0b7a55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta property="og:title" content="Laku · Kasir UMKM offline">
+<meta property="og:description" content="Aplikasi kasir gratis untuk UMKM. Bisa dipasang di HP dan tetap jalan tanpa internet.">
+<meta property="og:image" content="og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Menu utama">
+    <div class="brand"><span class="logo" aria-hidden="true">L</span><div><b>Laku</b><small id="shopName">Kasir UMKM</small></div></div>
+    <nav class="nav" id="nav">
+      <button data-view="kasir" class="on"><svg viewBox="0 0 24 24"><path d="M3 7h18M5 7l1 12h12l1-12M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>Kasir</span></button>
+      <button data-view="produk"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg><span>Produk</span></button>
+      <button data-view="riwayat"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg><span>Riwayat</span></button>
+      <button data-view="laporan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Laporan</span></button>
+      <button data-view="setelan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Setelan</span></button>
+    </nav>
+    <div class="net" id="net"><i></i><span>Online</span></div>
+  </aside>
+
+  <main class="main">
+    <!-- KASIR -->
+    <section class="view on" id="v-kasir" aria-label="Kasir">
+      <div class="pos">
+        <div class="catalog">
+          <header class="bar">
+            <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cari produk… (tekan /)" autocomplete="off" aria-label="Cari produk"></div>
+            <span class="today" id="today"></span>
+          </header>
+          <div class="chips" id="cats" role="group" aria-label="Kategori"></div>
+          <div class="grid" id="grid" aria-live="polite"></div>
+        </div>
+        <div class="cart" id="cart" aria-label="Keranjang">
+          <header class="cart-h"><h2>Pesanan</h2><div><button class="link" id="clearCart" type="button">Kosongkan</button><button class="sheet-x" id="sheetX" type="button" aria-label="Tutup pesanan">✕</button></div></header>
+          <ul class="lines" id="lines"></ul>
+          <div class="sum">
+            <div class="row"><span>Subtotal</span><b id="sub">Rp0</b></div>
+            <div class="row"><label for="disc">Diskon</label><div class="disc"><input id="disc" inputmode="numeric" placeholder="0"><select id="discType" aria-label="Jenis diskon"><option value="rp">Rp</option><option value="pct">%</option></select></div></div>
+            <div class="row total"><span>Total</span><b id="tot">Rp0</b></div>
+            <button class="pay" id="payBtn" type="button" disabled>Bayar <kbd>F2</kbd></button>
+          </div>
+        </div>
+      </div>
+      <button class="cart-fab" id="cartFab" type="button"><span id="fabCount">0</span> item · <b id="fabTot">Rp0</b><em>Lihat pesanan</em></button>
+    </section>
+
+    <!-- PRODUK -->
+    <section class="view" id="v-produk" aria-label="Produk">
+      <header class="page-h"><div><h1>Produk</h1><p id="prodInfo">0 produk</p></div><button class="btn" id="addProd" type="button">+ Tambah produk</button></header>
+      <div class="toolbar"><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="pq" type="search" placeholder="Cari produk" aria-label="Cari produk"></div><label class="check"><input type="checkbox" id="lowOnly"> Stok menipis saja</label></div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Produk</th><th>Kategori</th><th class="r">Harga</th><th class="r">Modal</th><th class="r">Stok</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="view" id="v-riwayat" aria-label="Riwayat">
+      <header class="page-h"><div><h1>Riwayat transaksi</h1><p id="trxInfo"></p></div><input type="date" id="trxDate" class="date" aria-label="Pilih tanggal"></header>
+      <div class="trx-list" id="trxList"></div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section class="view" id="v-laporan" aria-label="Laporan">
+      <header class="page-h"><div><h1>Laporan</h1><p>Ringkasan penjualan tokomu.</p></div><div class="seg" id="range" role="group" aria-label="Rentang"><button data-r="1" class="on">Hari ini</button><button data-r="7">7 hari</button><button data-r="30">30 hari</button></div></header>
+      <div class="kpis" id="kpis"></div>
+      <div class="rep-grid">
+        <div class="panel"><h3>Penjualan per hari</h3><div class="chart" id="chart"></div></div>
+        <div class="panel"><h3>Produk terlaris</h3><ol class="best" id="best"></ol></div>
+      </div>
+      <div class="panel"><h3>Perlu restok</h3><div id="restock" class="restock"></div></div>
+    </section>
+
+    <!-- SETELAN -->
+    <section class="view" id="v-setelan" aria-label="Setelan">
+      <header class="page-h"><div><h1>Setelan</h1><p>Data tersimpan di perangkat ini saja.</p></div></header>
+      <form class="panel form" id="shopForm">
+        <h3>Toko</h3>
+        <label>Nama toko<input id="sName" required maxlength="40"></label>
+        <label>Alamat<input id="sAddr" maxlength="80"></label>
+        <label>Catatan di struk<input id="sNote" maxlength="80"></label>
+        <label>Batas stok menipis<input id="sLow" type="number" min="0" max="999"></label>
+        <button class="btn" type="submit">Simpan</button>
+      </form>
+      <div class="panel form">
+        <h3>Data</h3>
+        <p class="muted">Cadangkan data secara rutin. File cadangan bisa dipulihkan di perangkat lain.</p>
+        <div class="btns"><button class="btn o" id="exportBtn" type="button">Unduh cadangan (.json)</button><label class="btn o file">Pulihkan dari cadangan<input type="file" id="importFile" accept="application/json"></label></div>
+        <div class="btns"><button class="btn o" id="demoBtn" type="button">Isi ulang data contoh</button><button class="btn danger" id="wipeBtn" type="button">Hapus semua data</button></div>
+      </div>
+      <div class="panel form" id="installPanel" hidden>
+        <h3>Pasang aplikasi</h3>
+        <p class="muted">Pasang Laku di layar utama supaya bisa dibuka seperti aplikasi biasa, walau tanpa internet.</p>
+        <div class="btns"><button class="btn" id="installBtn" type="button">Pasang sekarang</button></div>
+      </div>
+      <p class="muted about">Laku v1.0 · Dibuat oleh <a href="https://sandyytp-portofolio.my.id" target="_blank" rel="noopener">Sandy Teuku Pranata</a></p>
+    </section>
+  </main>
+</div>
+
+<!-- dialogs -->
+<dialog id="payDlg" aria-label="Pembayaran"><form method="dialog" class="dlg" id="payForm">
+  <header><h2>Pembayaran</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></header>
+  <div class="due"><span>Total tagihan</span><b id="payTot">Rp0</b></div>
+  <div class="seg full" id="method" role="group" aria-label="Metode"><button type="button" data-m="tunai" class="on">Tunai</button><button type="button" data-m="qris">QRIS</button><button type="button" data-m="transfer">Transfer</button></div>
+  <div id="cashBox">
+    <label class="big">Uang diterima<input id="cash" inputmode="numeric" autocomplete="off"></label>
+    <div class="quick" id="quick"></div>
+    <div class="change"><span>Kembalian</span><b id="change">Rp0</b></div>
+  </div>
+  <p class="muted" id="nonCash" hidden>Pastikan pembayaran sudah masuk sebelum menyelesaikan transaksi.</p>
+  <button class="pay" id="confirmPay" value="ok" type="submit">Selesaikan transaksi</button>
+</form></dialog>
+
+<dialog id="rcptDlg" aria-label="Struk"><div class="dlg">
+  <header><h2>Transaksi berhasil</h2><button class="x" type="button" data-close aria-label="Tutup">✕</button></header>
+  <div class="receipt" id="receipt"></div>
+  <div class="btns"><button class="btn o" type="button" id="printBtn">Cetak struk</button><button class="btn o" type="button" id="shareBtn">Bagikan</button><button class="btn" type="button" data-close>Transaksi baru</button></div>
+</div></dialog>
+
+<dialog id="prodDlg" aria-label="Produk"><form method="dialog" class="dlg form" id="prodForm">
+  <header><h2 id="prodTitle">Tambah produk</h2><button type="button" class="x" data-close aria-label="Tutup">✕</button></header>
+  <div class="two"><label>Ikon<input id="pIcon" maxlength="4" placeholder="☕"></label><label class="grow">Nama produk<input id="pName" required maxlength="40"></label></div>
+  <label>Kategori<input id="pCat" list="catList" required maxlength="20"><datalist id="catList"></datalist></label>
+  <div class="two"><label>Harga jual<input id="pPrice" inputmode="numeric" required></label><label>Harga modal<input id="pCost" inputmode="numeric"></label></div>
+  <label>Stok<input id="pStock" type="number" min="0" max="99999" required></label>
+  <p class="muted" id="margin"></p>
+  <div class="btns spread"><button class="btn danger" type="button" id="delProd" hidden>Hapus</button><button class="btn" value="ok" type="submit">Simpan</button></div>
+</form></dialog>
+
+<dialog id="trxDlg" aria-label="Detail transaksi"><div class="dlg">
+  <header><h2>Detail transaksi</h2><button class="x" type="button" data-close aria-label="Tutup">✕</button></header>
+  <div class="receipt" id="trxReceipt"></div>
+  <div class="btns spread"><button class="btn danger" type="button" id="voidBtn">Batalkan transaksi</button><button class="btn o" type="button" id="reprintBtn">Cetak ulang</button></div>
+</div></dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
